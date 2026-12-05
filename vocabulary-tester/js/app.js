@@ -21,6 +21,7 @@
     word: document.getElementById("question-word"),
     pos: document.getElementById("question-pos"),
     fieldset: document.getElementById("options-fieldset"),
+    feedback: document.getElementById("answer-feedback"),
     optionLabels: Array.from(document.querySelectorAll(".option")),
     resultTitle: document.getElementById("result-title"),
     estimate: document.getElementById("vocabulary-estimate"),
@@ -85,18 +86,33 @@
   function renderQuestion(moveFocus) {
     const question = state.questions[state.currentIndex];
     const selected = state.answers[state.currentIndex];
+    const answered = selected !== null;
+    const correct = selected === question.correctIndex;
     elements.counter.textContent = `第 ${state.currentIndex + 1} / ${state.questions.length} 题`;
     elements.word.textContent = question.word;
     elements.pos.textContent = question.pos;
 
     elements.optionLabels.forEach((label, optionIndex) => {
       const input = label.querySelector("input");
-      input.checked = selected === optionIndex;
+      const isCorrectOption = optionIndex === question.correctIndex;
+      const isSelectedOption = optionIndex === selected;
+      input.checked = isSelectedOption;
+      input.disabled = answered;
+      label.classList.toggle("option-locked", answered);
+      label.classList.toggle("option-correct", answered && isCorrectOption);
+      label.classList.toggle("option-incorrect", answered && isSelectedOption && !correct);
       label.querySelector(".option-text").textContent = question.options[optionIndex];
+      label.querySelector(".option-status").textContent = !answered ? ""
+        : isCorrectOption ? "正确答案" : isSelectedOption ? "你的选择" : "";
     });
 
+    elements.feedback.textContent = answered
+      ? `${correct ? "回答正确" : "回答错误"}，正确答案：${question.options[question.correctIndex]}`
+      : "";
+    elements.feedback.classList.toggle("is-correct", answered && correct);
+    elements.feedback.classList.toggle("is-incorrect", answered && !correct);
     elements.previous.disabled = state.currentIndex === 0;
-    elements.next.disabled = selected === null;
+    elements.next.disabled = !answered;
     elements.nextText.textContent = state.currentIndex === state.questions.length - 1 ? "查看结果" : "下一题";
     updateProgress();
 
@@ -170,10 +186,10 @@
     }
   });
   elements.fieldset.addEventListener("change", (event) => {
-    if (!event.target.matches('input[name="answer"]')) return;
+    if (!event.target.matches('input[name="answer"]') || state.answers[state.currentIndex] !== null) return;
     state.answers[state.currentIndex] = Number(event.target.value);
-    elements.next.disabled = false;
-    updateProgress();
+    renderQuestion(false);
+    elements.next.focus({ preventScroll: true });
   });
   elements.form.addEventListener("submit", (event) => {
     event.preventDefault();

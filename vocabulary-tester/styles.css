@@ -156,13 +156,31 @@ progress::-moz-progress-bar { background: var(--primary); border-radius: 10px; }
 .part-of-speech { color: var(--primary); font-family: Georgia, serif; font-size: 18px; font-style: italic; }
 .options-fieldset { display: grid; gap: 12px; margin: 28px 0 32px; padding: 0; border: 0; }
 .option { position: relative; min-height: 62px; display: flex; align-items: center; gap: 14px; padding: 13px 18px; background: var(--surface-soft); border: 1.5px solid #e3e9e4; border-radius: 13px; cursor: pointer; transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease; }
-.option:hover { background: #f1f6f2; border-color: #b8cabd; }
+.option:hover:not(.option-locked) { background: #f1f6f2; border-color: #b8cabd; }
 .option:has(input:checked) { color: var(--primary-dark); background: var(--primary-soft); border-color: var(--primary); }
 .option:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 .option input { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .option-letter { width: 27px; height: 27px; flex: 0 0 auto; display: grid; place-items: center; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 7px; font-size: 11px; font-weight: 700; }
 .option:has(input:checked) .option-letter { color: #fff; background: var(--primary); border-color: var(--primary); }
-.option-text { min-width: 0; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.option-text { min-width: 0; flex: 1; font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.option-status { flex: 0 0 auto; margin-left: auto; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.option-status:empty { display: none; }
+.option-locked { cursor: default; }
+.option-locked input { cursor: default; opacity: 1; }
+.option-correct,
+.option-correct:has(input:checked) { color: #175c38; background: #e6f4ea; border-color: #237446; }
+.option-correct .option-letter,
+.option-correct:has(input:checked) .option-letter { color: #fff; background: #237446; border-color: #237446; }
+.option-correct .option-status { color: #175c38; }
+.option-incorrect,
+.option-incorrect:has(input:checked) { color: #8f2f28; background: #fbecea; border-color: #b5443a; }
+.option-incorrect .option-letter,
+.option-incorrect:has(input:checked) .option-letter { color: #fff; background: #b5443a; border-color: #b5443a; }
+.option-incorrect .option-status { color: #8f2f28; }
+.answer-feedback { margin: -12px 0 24px; padding: 12px 16px; border-radius: 10px; font-size: 14px; font-weight: 650; line-height: 1.6; }
+.answer-feedback:empty { display: none; }
+.answer-feedback.is-correct { color: #175c38; background: #e6f4ea; border: 1px solid #a9d2b6; }
+.answer-feedback.is-incorrect { color: #8f2f28; background: #fbecea; border: 1px solid #e5b5af; }
 .quiz-actions { display: flex; justify-content: space-between; gap: 16px; }
 .quiz-actions .button { min-width: 126px; }
 .quiz-hint { margin: 16px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
@@ -242,6 +260,7 @@ progress::-moz-progress-bar { background: var(--primary); border-radius: 10px; }
   .option { min-height: 60px; gap: 10px; padding: 12px; }
   .option-letter { width: 25px; height: 25px; }
   .option-text { font-size: 14px; }
+  .option-status { flex: 0 1 auto; white-space: normal; text-align: right; }
   .quiz-actions { gap: 10px; }
   .quiz-actions .button { min-width: 0; flex: 1; padding-right: 14px; padding-left: 14px; }
   .result-screen { padding: 26px 0 38px; }

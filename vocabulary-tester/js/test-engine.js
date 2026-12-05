@@ -2,8 +2,6 @@
   "use strict";
 
   const BAND_CONFIG = Object.freeze([
-    { band: 1, label: "基础", range: "0–1,000", shortRange: "0–1k", weight: 1000 },
-    { band: 2, label: "初级", range: "1,001–2,000", shortRange: "1–2k", weight: 1000 },
     { band: 3, label: "初中阶", range: "2,001–4,000", shortRange: "2–4k", weight: 2000 },
     { band: 4, label: "中阶", range: "4,001–6,000", shortRange: "4–6k", weight: 2000 },
     { band: 5, label: "中高阶", range: "6,001–8,000", shortRange: "6–8k", weight: 2000 },
@@ -14,7 +12,7 @@
     { band: 10, label: "高阶二", range: "17,001–20,000", shortRange: "17–20k", weight: 3000 }
   ]);
 
-  const EXPECTED_BANK_SIZE = 600;
+  const EXPECTED_BANK_SIZE = 480;
   const WORDS_PER_BAND = 60;
   const QUESTIONS_PER_BAND = 6;
   const TOTAL_QUESTIONS = BAND_CONFIG.length * QUESTIONS_PER_BAND;
