@@ -7,6 +7,7 @@
     result: document.getElementById("result-screen"),
     welcomeTitle: document.getElementById("welcome-title"),
     start: document.getElementById("start-button"),
+    startText: document.getElementById("start-button-text"),
     brand: document.getElementById("brand-link"),
     restart: document.getElementById("restart-button"),
     retake: document.getElementById("retake-button"),
@@ -27,15 +28,46 @@
     estimate: document.getElementById("vocabulary-estimate"),
     range: document.getElementById("vocabulary-range"),
     correctTotal: document.getElementById("correct-total"),
+    questionTotal: document.getElementById("question-total"),
     ceilingNote: document.getElementById("ceiling-note"),
-    bandList: document.getElementById("band-result-list")
+    bandList: document.getElementById("band-result-list"),
+    remaining: document.getElementById("remaining-count"),
+    mastered: document.getElementById("mastered-count"),
+    resultMastered: document.getElementById("result-mastered"),
+    resultRemaining: document.getElementById("result-remaining"),
+    wrongCount: document.getElementById("wrong-count"),
+    wrongList: document.getElementById("wrong-list"),
+    wrongEmpty: document.getElementById("wrong-empty")
   };
+
+  const STORAGE_KEY = "vocab-tester-progress-v1";
+
+  function loadProgress() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (error) {
+      console.warn("读取掌握进度失败", error);
+      return {};
+    }
+  }
+
+  function saveProgress() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+    } catch (error) {
+      console.warn("保存掌握进度失败", error);
+    }
+  }
 
   const state = {
     questions: [],
     answers: [],
     currentIndex: 0,
-    screen: "welcome"
+    screen: "welcome",
+    progress: loadProgress()
   };
 
   function formatNumber(value) {
@@ -55,19 +87,51 @@
   }
 
   function startTest() {
+    let questions;
     try {
-      state.questions = window.VocabEngine.createTest(window.VOCAB_WORDS);
+      questions = window.VocabEngine.createTest(window.VOCAB_WORDS, undefined, state.progress);
     } catch (error) {
       elements.start.disabled = true;
-      elements.start.textContent = "题库加载失败，请刷新重试";
+      elements.startText.textContent = "题库加载失败，请刷新重试";
       console.error(error);
       showScreen("welcome", true);
       return;
     }
+    if (questions.length === 0) {
+      elements.start.disabled = true;
+      elements.startText.textContent = "全部词汇已掌握";
+      refreshStats();
+      showScreen("welcome", true);
+      return;
+    }
+    elements.start.disabled = false;
+    elements.startText.textContent = "开始测试";
+    state.questions = questions;
     state.answers = Array(state.questions.length).fill(null);
     state.currentIndex = 0;
+    elements.progress.max = state.questions.length;
     showScreen("quiz", false);
     renderQuestion(true);
+  }
+
+  function refreshStats() {
+    const remaining = window.VocabEngine.countRemaining(window.VOCAB_WORDS, state.progress);
+    const mastered = window.VOCAB_WORDS.length - remaining;
+    elements.remaining.textContent = formatNumber(remaining);
+    elements.mastered.textContent = formatNumber(mastered);
+    if (remaining === 0) {
+      elements.start.disabled = true;
+      elements.startText.textContent = "全部词汇已掌握";
+    }
+    return { remaining, mastered };
+  }
+
+  function recordAnswer(question, chosenIndex) {
+    const record = state.progress[question.id] || { attempts: 0, correct: 0 };
+    record.attempts += 1;
+    if (chosenIndex === question.correctIndex) record.correct += 1;
+    state.progress[question.id] = record;
+    saveProgress();
   }
 
   function answeredCount() {
@@ -143,27 +207,76 @@
 
     const value = document.createElement("div");
     value.className = "band-value";
-    value.textContent = `${band.percent}% `;
-    const fraction = document.createElement("span");
-    fraction.textContent = `${band.correct}/${band.total}`;
-    value.appendChild(fraction);
+    if (band.total === 0) {
+      value.textContent = "已掌握";
+    } else {
+      value.textContent = `${band.percent}% `;
+      const fraction = document.createElement("span");
+      fraction.textContent = `${band.correct}/${band.total}`;
+      value.appendChild(fraction);
+    }
 
     row.append(label, track, value);
     return row;
   }
 
+  function createWrongItem(question, index) {
+    const record = state.progress[question.id] || { attempts: 0, correct: 0 };
+    const item = document.createElement("li");
+    item.className = "wrong-item";
+
+    const heading = document.createElement("div");
+    heading.className = "wrong-word";
+    const word = document.createElement("strong");
+    word.lang = "en";
+    word.textContent = question.word;
+    const pos = document.createElement("span");
+    pos.textContent = question.pos;
+    heading.append(word, pos);
+
+    const meaning = document.createElement("p");
+    meaning.className = "wrong-meaning";
+    meaning.textContent = "正确含义：";
+    const answer = document.createElement("strong");
+    answer.textContent = question.options[question.correctIndex];
+    meaning.appendChild(answer);
+
+    const choice = document.createElement("p");
+    choice.className = "wrong-choice";
+    choice.textContent = `你的选择：${question.options[state.answers[index]]}`;
+
+    const meta = document.createElement("p");
+    meta.className = "wrong-meta";
+    meta.textContent = `累计作答 ${record.attempts} 次 · 答对 ${record.correct} 次`;
+
+    item.append(heading, meaning, choice, meta);
+    return item;
+  }
+
   function showResult() {
     const result = window.VocabEngine.calculateResult(state.questions, state.answers);
+    const stats = refreshStats();
     elements.estimate.textContent = formatNumber(result.estimate);
     elements.range.textContent = `${formatNumber(result.lower)} – ${formatNumber(result.upper)}`;
     elements.correctTotal.textContent = `${result.correctTotal} / ${result.total}`;
+    elements.questionTotal.textContent = `${result.total} 题`;
+    elements.resultMastered.textContent = formatNumber(stats.mastered);
+    elements.resultRemaining.textContent = formatNumber(stats.remaining);
     elements.ceilingNote.hidden = !result.nearCeiling;
     elements.bandList.replaceChildren(...result.bands.map(createBandRow));
+
+    const wrong = state.questions.reduce((found, question, index) => {
+      if (state.answers[index] !== question.correctIndex) found.push({ question, index });
+      return found;
+    }, []);
+    elements.wrongCount.textContent = `${wrong.length} 个`;
+    elements.wrongList.replaceChildren(...wrong.map(({ question, index }) => createWrongItem(question, index)));
+    elements.wrongEmpty.hidden = wrong.length !== 0;
     showScreen("result", true);
   }
 
   function confirmRestart() {
-    return window.confirm("确定要重新开始吗？当前答案将被清空。");
+    return window.confirm("确定要重新开始吗？本轮答案将被清空，已掌握的单词会保留。");
   }
 
   elements.start.addEventListener("click", startTest);
@@ -177,6 +290,7 @@
     state.questions = [];
     state.answers = [];
     state.currentIndex = 0;
+    refreshStats();
     showScreen("welcome", true);
   });
   elements.previous.addEventListener("click", () => {
@@ -187,7 +301,9 @@
   });
   elements.fieldset.addEventListener("change", (event) => {
     if (!event.target.matches('input[name="answer"]') || state.answers[state.currentIndex] !== null) return;
+    const question = state.questions[state.currentIndex];
     state.answers[state.currentIndex] = Number(event.target.value);
+    recordAnswer(question, state.answers[state.currentIndex]);
     renderQuestion(false);
     elements.next.focus({ preventScroll: true });
   });
@@ -204,6 +320,8 @@
 
   if (!window.VocabEngine || !Array.isArray(window.VOCAB_WORDS)) {
     elements.start.disabled = true;
-    elements.start.textContent = "题库加载失败，请刷新重试";
+    elements.startText.textContent = "题库加载失败，请刷新重试";
+  } else {
+    refreshStats();
   }
 })();

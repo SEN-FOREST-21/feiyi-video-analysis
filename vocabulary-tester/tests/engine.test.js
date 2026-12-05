@@ -161,6 +161,46 @@
     assert(threw, "未答完时没有抛出错误");
   });
 
+  test("掌握判定需累计作答 3 次且正确率超过 50%", () => {
+    assert(!engine.isMastered(null), "空记录不应被判定为掌握");
+    assert(!engine.isMastered({ attempts: 2, correct: 2 }), "作答 2 次不应掌握");
+    assert(!engine.isMastered({ attempts: 3, correct: 1 }), "3 次答对 1 次不应掌握");
+    assert(!engine.isMastered({ attempts: 4, correct: 2 }), "正确率恰好 50% 不应掌握");
+    assert(engine.isMastered({ attempts: 3, correct: 2 }), "3 次答对 2 次应掌握");
+    assert(engine.isMastered({ attempts: 5, correct: 4 }), "5 次答对 4 次应掌握");
+  });
+
+  test("已掌握单词不再抽入试卷并计入剩余数量", () => {
+    const progress = {};
+    words.filter((item) => item.band === 3).forEach((item) => {
+      progress[item.id] = { attempts: 3, correct: 3 };
+    });
+    equal(engine.countRemaining(words, progress), 420, "剩余未掌握数量");
+    const questions = engine.createTest(words, seededRandom(31), progress);
+    equal(questions.length, 42, "排除整档后的题数");
+    equal(questions.filter((question) => progress[question.id]).length, 0, "仍抽到已掌握词");
+
+    const allMastered = {};
+    words.forEach((item) => { allMastered[item.id] = { attempts: 3, correct: 3 }; });
+    equal(engine.countRemaining(words, allMastered), 0, "全部掌握后剩余数量");
+    equal(engine.createTest(words, seededRandom(33), allMastered).length, 0, "全部掌握后题目数");
+  });
+
+  test("某档剩余不足 6 词时按剩余数量出题并可正常计分", () => {
+    const progress = {};
+    words.filter((item) => item.band === 3).slice(0, 56).forEach((item) => {
+      progress[item.id] = { attempts: 3, correct: 3 };
+    });
+    const questions = engine.createTest(words, seededRandom(32), progress);
+    equal(questions.length, 46, "部分掌握后的题数");
+    equal(questions.filter((question) => question.band === 3).length, 4, "第 3 档剩余题数");
+    const answers = questions.map((question) => question.correctIndex);
+    const result = engine.calculateResult(questions, answers);
+    equal(result.correctTotal, 46, "变长试卷答对数");
+    equal(result.total, 46, "变长试卷题目数");
+    assert(result.estimate <= engine.MAX_VOCABULARY, "估算越界");
+  });
+
   test("Wilson 区间始终在 0 到 1 内", () => {
     for (let correct = 0; correct <= 6; correct += 1) {
       const interval = engine.wilsonInterval(correct, 6);

@@ -19,6 +19,19 @@
   const MAX_VOCABULARY = BAND_CONFIG.reduce((sum, item) => sum + item.weight, 0);
   const ROUNDING = 500;
   const GUESS_RATE = 0.25;
+  const MASTERY_ATTEMPTS = 3;
+  const MASTERY_RATE = 0.5;
+
+  function isMastered(record) {
+    if (!record || !Number.isFinite(record.attempts) || !Number.isFinite(record.correct)) return false;
+    if (record.attempts < MASTERY_ATTEMPTS) return false;
+    return record.correct / record.attempts > MASTERY_RATE;
+  }
+
+  function countRemaining(words, progress) {
+    const records = progress || {};
+    return words.filter((item) => !isMastered(records[item.id])).length;
+  }
 
   function shuffle(items, random) {
     const rng = random || Math.random;
@@ -76,14 +89,15 @@
     return { valid: errors.length === 0, errors };
   }
 
-  function createTest(words, random) {
+  function createTest(words, random, progress) {
     const validation = validateWordBank(words);
     if (!validation.valid) throw new Error(validation.errors.join("\n"));
     const rng = random || Math.random;
+    const records = progress || {};
     const questions = [];
 
     BAND_CONFIG.forEach((config) => {
-      const bandWords = words.filter((item) => item.band === config.band);
+      const bandWords = words.filter((item) => item.band === config.band && !isMastered(records[item.id]));
       shuffle(bandWords, rng).slice(0, QUESTIONS_PER_BAND).forEach((item) => {
         const options = shuffle([item.answer, ...item.distractors], rng);
         questions.push({
@@ -123,11 +137,11 @@
   }
 
   function calculateResult(questions, answers) {
-    if (!Array.isArray(questions) || questions.length !== TOTAL_QUESTIONS) {
-      throw new Error(`试卷应包含 ${TOTAL_QUESTIONS} 题`);
+    if (!Array.isArray(questions) || questions.length === 0) {
+      throw new Error("没有可作答的题目");
     }
-    if (!Array.isArray(answers) || answers.length !== TOTAL_QUESTIONS) {
-      throw new Error(`答案应包含 ${TOTAL_QUESTIONS} 项`);
+    if (!Array.isArray(answers) || answers.length !== questions.length) {
+      throw new Error(`答案应包含 ${questions.length} 项`);
     }
     questions.forEach((question, index) => {
       const answer = answers[index];
@@ -140,33 +154,53 @@
     let rawLower = 0;
     let rawUpper = 0;
     let correctTotal = 0;
-    const bands = BAND_CONFIG.map((config) => {
-      const indexes = questions.reduce((found, question, index) => {
-        if (question.band === config.band) found.push(index);
-        return found;
-      }, []);
-      if (indexes.length !== QUESTIONS_PER_BAND) {
+    const bands = [];
+
+    BAND_CONFIG.forEach((config) => {
+      const indexes = [];
+      questions.forEach((question, index) => {
+        if (question.band === config.band) indexes.push(index);
+      });
+      if (indexes.length > QUESTIONS_PER_BAND) {
         throw new Error(`第 ${config.band} 档题目数量不正确`);
+      }
+      if (indexes.length === 0) {
+        rawEstimate += config.weight;
+        rawLower += config.weight;
+        rawUpper += config.weight;
+        bands.push({
+          band: config.band,
+          label: config.label,
+          range: config.range,
+          shortRange: config.shortRange,
+          correct: 0,
+          total: 0,
+          percent: 100,
+          mastered: true
+        });
+        return;
       }
       const correct = indexes.reduce((sum, questionIndex) => {
         const question = questions[questionIndex];
         return sum + (answers[questionIndex] === question.correctIndex ? 1 : 0);
       }, 0);
-      const rate = correct / QUESTIONS_PER_BAND;
-      const interval = wilsonInterval(correct, QUESTIONS_PER_BAND);
+      const total = indexes.length;
+      const rate = correct / total;
+      const interval = wilsonInterval(correct, total);
       rawEstimate += config.weight * correctForGuess(rate);
       rawLower += config.weight * correctForGuess(interval.lower);
       rawUpper += config.weight * correctForGuess(interval.upper);
       correctTotal += correct;
-      return {
+      bands.push({
         band: config.band,
         label: config.label,
         range: config.range,
         shortRange: config.shortRange,
         correct,
-        total: QUESTIONS_PER_BAND,
-        percent: Math.round(rate * 100)
-      };
+        total,
+        percent: Math.round(rate * 100),
+        mastered: false
+      });
     });
 
     const boundedEstimate = clamp(rawEstimate, 0, MAX_VOCABULARY);
@@ -182,7 +216,7 @@
       upper,
       rawEstimate,
       correctTotal,
-      total: TOTAL_QUESTIONS,
+      total: questions.length,
       nearCeiling: estimate >= MAX_VOCABULARY - 1000,
       bands
     };
@@ -196,7 +230,11 @@
     TOTAL_QUESTIONS,
     MAX_VOCABULARY,
     ROUNDING,
+    MASTERY_ATTEMPTS,
+    MASTERY_RATE,
     shuffle,
+    isMastered,
+    countRemaining,
     validateWordBank,
     createTest,
     calculateResult,

@@ -36,10 +36,11 @@
             <h1 id="welcome-title" tabindex="-1">你的英语词汇量，<br><span>心中有数。</span></h1>
             <p class="hero-description">已去掉最基础两档词汇，用 48 道四选一释义题，了解你大约能识别多少英语单词。</p>
             <button id="start-button" class="button button-primary button-large" type="button">
-              开始测试
+              <span id="start-button-text">开始测试</span>
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
             </button>
             <p class="start-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 10 3 3 7-7"/></svg>不收集答案，不上传任何数据</p>
+            <p class="mastery-status" aria-live="polite">待掌握 <strong id="remaining-count">480</strong> 词<span aria-hidden="true">·</span>已掌握 <strong id="mastered-count">0</strong> 词</p>
           </div>
 
           <div class="hero-panel" aria-label="测试内容概览">
@@ -54,7 +55,7 @@
               <div class="preview-lines"><i></i><i></i><i></i></div>
             </div>
             <dl class="test-facts">
-              <div><dt>测试题数</dt><dd>48 <span>题</span></dd></div>
+              <div><dt>本轮题数</dt><dd>最多 48 <span>题</span></dd></div>
               <div><dt>难度分档</dt><dd>8 <span>档</span></dd></div>
               <div><dt>估算上限</dt><dd>18,000</dd></div>
             </dl>
@@ -145,8 +146,9 @@
 
           <div class="result-summary">
             <div><span>原始答对</span><strong id="correct-total">0 / 48</strong></div>
-            <div><span>测试范围</span><strong>0 – 18,000</strong></div>
-            <div><span>题目数量</span><strong>48 题</strong></div>
+            <div><span>本轮题数</span><strong id="question-total">48 题</strong></div>
+            <div><span>已掌握</span><strong id="result-mastered">0</strong></div>
+            <div><span>待掌握</span><strong id="result-remaining">480</strong></div>
           </div>
 
           <section class="band-results" aria-labelledby="band-results-title">
@@ -155,6 +157,15 @@
               <span>正确率</span>
             </div>
             <div id="band-result-list" class="band-result-list"></div>
+          </section>
+
+          <section class="wrong-book" aria-labelledby="wrong-book-title">
+            <div class="section-title-row">
+              <div><h2 id="wrong-book-title">本轮错题集</h2><p>做错的单词与正确含义</p></div>
+              <span id="wrong-count">0 个</span>
+            </div>
+            <ul id="wrong-list" class="wrong-list"></ul>
+            <p id="wrong-empty" class="wrong-empty">本轮全部答对，没有错题。</p>
           </section>
 
           <div class="result-note">
