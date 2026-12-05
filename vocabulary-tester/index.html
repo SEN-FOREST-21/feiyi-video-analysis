@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="通过 48 道英语单词释义选择（不含最基础两档词汇），粗略估算你的英语识别词汇量。无需注册，答案仅在本地处理。">
-  <title>词量 · 英语词汇量测试</title>
+  <meta name="description" content="从六级精选的 480 个高频词中抽题，用 48 道四选一释义题检测掌握情况，并记录已掌握词汇。无需注册，答案仅在本地处理。">
+  <title>词量 · 六级精选词汇测试</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2327654d'/%3E%3Cpath d='M15 20l8 25 9-18 9 18 8-25' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script defer src="js/words.js"></script>
@@ -15,7 +15,7 @@
   <a class="skip-link" href="#main-content">跳到主要内容</a>
   <div class="page-shell">
     <header class="site-header">
-      <a class="brand" href="#" id="brand-link" aria-label="词量测试首页">
+      <a class="brand" href="#" id="brand-link" aria-label="六级词汇测试首页">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <path d="M5 4.5h9.5A2.5 2.5 0 0 1 17 7v12.5H7.5A2.5 2.5 0 0 1 5 17V4.5Z"/>
@@ -32,9 +32,9 @@
       <section id="welcome-screen" class="screen welcome-screen" aria-labelledby="welcome-title">
         <div class="hero">
           <div class="hero-copy">
-            <p class="eyebrow">ENGLISH VOCABULARY TEST</p>
-            <h1 id="welcome-title" tabindex="-1">你的英语词汇量，<br><span>心中有数。</span></h1>
-            <p class="hero-description">已去掉最基础两档词汇，用 48 道四选一释义题，了解你大约能识别多少英语单词。</p>
+            <p class="eyebrow">CET-6 VOCABULARY TEST</p>
+            <h1 id="welcome-title" tabindex="-1">六级精选词汇，<br><span>测出掌握程度。</span></h1>
+            <p class="hero-description">从六级精选的 480 个高频词中抽题，用四选一释义题检测掌握情况，并自动记录已掌握的单词。</p>
             <button id="start-button" class="button button-primary button-large" type="button">
               <span id="start-button-text">开始测试</span>
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
@@ -50,14 +50,14 @@
             </div>
             <div class="word-preview" aria-hidden="true">
               <span class="preview-label">WORD / 释义识别</span>
-              <strong lang="en">vocabulary</strong>
-              <span class="preview-pos">n. 词汇；词汇量</span>
+              <strong lang="en">significant</strong>
+              <span class="preview-pos">adj. 重要的；显著的</span>
               <div class="preview-lines"><i></i><i></i><i></i></div>
             </div>
             <dl class="test-facts">
               <div><dt>本轮题数</dt><dd>最多 48 <span>题</span></dd></div>
               <div><dt>难度分档</dt><dd>8 <span>档</span></dd></div>
-              <div><dt>估算上限</dt><dd>18,000</dd></div>
+              <div><dt>估算上限</dt><dd>6,000</dd></div>
             </dl>
           </div>
         </div>
@@ -142,7 +142,7 @@
           </div>
           <div class="vocabulary-score"><strong id="vocabulary-estimate">0</strong><span>词目</span></div>
           <p class="estimate-range">保守参考范围 <strong id="vocabulary-range">0 – 0</strong></p>
-          <p id="ceiling-note" class="ceiling-note" hidden>你的表现已接近或达到本测试的 18,000 词目上限。</p>
+          <p id="ceiling-note" class="ceiling-note" hidden>你的表现已接近或达到本测试的 6,000 词目上限。</p>
 
           <div class="result-summary">
             <div><span>原始答对</span><strong id="correct-total">0 / 48</strong></div>
@@ -170,7 +170,7 @@
 
           <div class="result-note">
             <strong>怎样理解这个结果？</strong>
-            <p>本测试不含最基础两档词汇。估算已对四选一随机猜测做校正，反映“看英文选择中文释义”的识别量，不等于听、说、写能力或考试成绩。排除干扰项、多义词和抽样误差都会影响结果，请把范围当作学习参考，而不是精确盘点。</p>
+            <p>本测试为六级精选词汇（共 480 词，分 8 个难度档）。估算已对四选一随机猜测做校正，反映“看英文选择中文释义”的识别量，不等于听、说、写能力或考试成绩。排除干扰项、多义词和抽样误差都会影响结果，请把范围当作学习参考，而不是精确盘点。</p>
           </div>
           <button id="retake-button" class="button button-primary button-large" type="button">
             再测一次

@@ -40,7 +40,7 @@
     wrongEmpty: document.getElementById("wrong-empty")
   };
 
-  const STORAGE_KEY = "vocab-tester-progress-v1";
+  const STORAGE_KEY = "vocab-tester-cet6-progress-v1";
 
   function loadProgress() {
     try {

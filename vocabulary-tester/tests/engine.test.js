@@ -52,7 +52,7 @@
 
   test("题库恰好 480 词、8 档且每档 60 词", () => {
     equal(words.length, 480, "题库总量");
-    for (let band = 3; band <= 10; band += 1) {
+    for (let band = 1; band <= 8; band += 1) {
       equal(words.filter((item) => item.band === band).length, 60, `第 ${band} 档词数`);
     }
   });
@@ -79,7 +79,7 @@
     const questions = engine.createTest(words, seededRandom(42));
     equal(questions.length, 48, "试卷题数");
     equal(new Set(questions.map((item) => item.id)).size, 48, "试卷词目数");
-    for (let band = 3; band <= 10; band += 1) {
+    for (let band = 1; band <= 8; band += 1) {
       equal(questions.filter((item) => item.band === band).length, 6, `第 ${band} 档题数`);
     }
   });
@@ -108,12 +108,12 @@
     equal(new Set(shuffled).size, original.length, "洗牌后元素数量");
   });
 
-  test("全对时估算为 18,000 且不越界", () => {
+  test("全对时估算为 6,000 且不越界", () => {
     const questions = engine.createTest(words, seededRandom(11));
     const answers = questions.map((question) => question.correctIndex);
     const result = engine.calculateResult(questions, answers);
-    equal(result.estimate, 18000, "全对估算");
-    equal(result.upper, 18000, "全对上限");
+    equal(result.estimate, 6000, "全对估算");
+    equal(result.upper, 6000, "全对上限");
     equal(result.correctTotal, 48, "全对答对数");
     assert(result.nearCeiling, "全对未提示接近上限");
     assert(result.lower <= result.estimate && result.upper >= result.estimate, "参考范围不含点估算");
@@ -132,7 +132,7 @@
 
   test("加权 25% 正确率经猜测校正后接近 0", () => {
     const questions = engine.createTest(words, seededRandom(13));
-    const answers = answersWithCorrectCounts(questions, { 3: 2, 4: 2, 5: 2, 6: 1, 7: 1, 8: 1, 9: 2, 10: 1 });
+    const answers = answersWithCorrectCounts(questions, { 1: 2, 2: 2, 3: 2, 4: 2, 5: 1, 6: 1, 7: 1, 8: 1 });
     const result = engine.calculateResult(questions, answers);
     equal(result.correctTotal, 12, "25% 原始答对数");
     close(result.rawEstimate, 0, 0.000001, "猜测校正原始估算");
@@ -142,10 +142,10 @@
 
   test("固定 50% 正确率使用各档权重计算", () => {
     const questions = engine.createTest(words, seededRandom(14));
-    const answers = answersWithCorrectCounts(questions, { 3: 3, 4: 3, 5: 3, 6: 3, 7: 3, 8: 3, 9: 3, 10: 3 });
+    const answers = answersWithCorrectCounts(questions, { 1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 3, 8: 3 });
     const result = engine.calculateResult(questions, answers);
-    close(result.rawEstimate, 6000, 0.000001, "50% 加权原始估算");
-    equal(result.estimate, 6000, "50% 取整估算");
+    close(result.rawEstimate, 2000, 0.000001, "50% 加权原始估算");
+    equal(result.estimate, 2000, "50% 取整估算");
     equal(result.correctTotal, 24, "50% 答对数");
     assert(result.lower <= result.estimate && result.upper >= result.estimate, "参考范围不含点估算");
   });
@@ -172,7 +172,7 @@
 
   test("已掌握单词不再抽入试卷并计入剩余数量", () => {
     const progress = {};
-    words.filter((item) => item.band === 3).forEach((item) => {
+    words.filter((item) => item.band === 1).forEach((item) => {
       progress[item.id] = { attempts: 3, correct: 3 };
     });
     equal(engine.countRemaining(words, progress), 420, "剩余未掌握数量");
@@ -188,12 +188,12 @@
 
   test("某档剩余不足 6 词时按剩余数量出题并可正常计分", () => {
     const progress = {};
-    words.filter((item) => item.band === 3).slice(0, 56).forEach((item) => {
+    words.filter((item) => item.band === 1).slice(0, 56).forEach((item) => {
       progress[item.id] = { attempts: 3, correct: 3 };
     });
     const questions = engine.createTest(words, seededRandom(32), progress);
     equal(questions.length, 46, "部分掌握后的题数");
-    equal(questions.filter((question) => question.band === 3).length, 4, "第 3 档剩余题数");
+    equal(questions.filter((question) => question.band === 1).length, 4, "第 1 档剩余题数");
     const answers = questions.map((question) => question.correctIndex);
     const result = engine.calculateResult(questions, answers);
     equal(result.correctTotal, 46, "变长试卷答对数");

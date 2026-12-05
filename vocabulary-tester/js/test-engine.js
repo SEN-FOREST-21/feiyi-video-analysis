@@ -2,14 +2,14 @@
   "use strict";
 
   const BAND_CONFIG = Object.freeze([
-    { band: 3, label: "初中阶", range: "2,001–4,000", shortRange: "2–4k", weight: 2000 },
-    { band: 4, label: "中阶", range: "4,001–6,000", shortRange: "4–6k", weight: 2000 },
-    { band: 5, label: "中高阶", range: "6,001–8,000", shortRange: "6–8k", weight: 2000 },
-    { band: 6, label: "高阶", range: "8,001–10,000", shortRange: "8–10k", weight: 2000 },
-    { band: 7, label: "进阶一", range: "10,001–12,000", shortRange: "10–12k", weight: 2000 },
-    { band: 8, label: "进阶二", range: "12,001–14,000", shortRange: "12–14k", weight: 2000 },
-    { band: 9, label: "高阶一", range: "14,001–17,000", shortRange: "14–17k", weight: 3000 },
-    { band: 10, label: "高阶二", range: "17,001–20,000", shortRange: "17–20k", weight: 3000 }
+    { band: 1, label: "核心一", range: "0–750", shortRange: "0–750", weight: 750 },
+    { band: 2, label: "核心二", range: "751–1,500", shortRange: "751–1.5k", weight: 750 },
+    { band: 3, label: "进阶一", range: "1,501–2,250", shortRange: "1.5–2.3k", weight: 750 },
+    { band: 4, label: "进阶二", range: "2,251–3,000", shortRange: "2.3–3k", weight: 750 },
+    { band: 5, label: "提高一", range: "3,001–3,750", shortRange: "3–3.8k", weight: 750 },
+    { band: 6, label: "提高二", range: "3,751–4,500", shortRange: "3.8–4.5k", weight: 750 },
+    { band: 7, label: "高阶一", range: "4,501–5,250", shortRange: "4.5–5.3k", weight: 750 },
+    { band: 8, label: "高阶二", range: "5,251–6,000", shortRange: "5.3–6k", weight: 750 }
   ]);
 
   const EXPECTED_BANK_SIZE = 480;
@@ -17,7 +17,7 @@
   const QUESTIONS_PER_BAND = 6;
   const TOTAL_QUESTIONS = BAND_CONFIG.length * QUESTIONS_PER_BAND;
   const MAX_VOCABULARY = BAND_CONFIG.reduce((sum, item) => sum + item.weight, 0);
-  const ROUNDING = 500;
+  const ROUNDING = 100;
   const GUESS_RATE = 0.25;
   const MASTERY_ATTEMPTS = 3;
   const MASTERY_RATE = 0.5;
