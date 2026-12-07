@@ -378,11 +378,16 @@ function updateDataInfo() {
   document.getElementById('dataInfo').textContent = `本地共 ${n} 条记录`;
 }
 
-function exportBackup() {
+function buildBackupText() {
   const bills = Store.getAll();
-  if (!bills.length) { showToast('还没有记录可导出'); return; }
-  const payload = { app: 'ledger', version: 1, exportedAt: new Date().toISOString(), bills };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  if (!bills.length) return null;
+  return JSON.stringify({ app: 'ledger', version: 1, exportedAt: new Date().toISOString(), bills }, null, 2);
+}
+
+function exportBackup() {
+  const text = buildBackupText();
+  if (!text) { showToast('还没有记录可导出'); return; }
+  const blob = new Blob([text], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   const d = new Date();
@@ -392,30 +397,56 @@ function exportBackup() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast(`已导出 ${bills.length} 条记录`);
+  showToast('已发起下载；没反应就用「复制备份文本」');
+}
+
+async function copyBackupText() {
+  const text = buildBackupText();
+  if (!text) { showToast('还没有记录可复制'); return; }
+  const ta = document.getElementById('backupText');
+  ta.value = text;
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('已复制，粘贴到备忘录保存即可');
+  } catch {
+    // 剪贴板不可用（非 https、权限被拒等）：退化为手动全选复制
+    ta.focus();
+    ta.select();
+    showToast('请全选复制文本框里的内容');
+  }
+}
+
+function mergeBackupText(text) {
+  try {
+    const parsed = JSON.parse(text);
+    const list = Array.isArray(parsed) ? parsed : parsed && parsed.bills;
+    if (!Array.isArray(list)) throw new Error('bad format');
+    const valid = list.filter(isValidBill).map(normalizeBill);
+    if (!valid.length) { showToast('内容里没有有效记录'); return false; }
+    // 按 id 合并：已有记录被同名覆盖，其余保留，不会误删现有数据
+    const map = new Map(Store.getAll().map(b => [b.id, b]));
+    valid.forEach(b => map.set(b.id, b));
+    Store.save([...map.values()]);
+    refresh();
+    updateDataInfo();
+    const skipped = list.length - valid.length;
+    showToast(`已导入 ${valid.length} 条${skipped > 0 ? `，忽略 ${skipped} 条无效` : ''}`);
+    return true;
+  } catch {
+    showToast('备份格式不对，导入失败');
+    return false;
+  }
+}
+
+function importFromTextarea() {
+  const text = document.getElementById('backupText').value.trim();
+  if (!text) { showToast('先把备份文本粘贴到文本框'); return; }
+  mergeBackupText(text);
 }
 
 function importBackup(file) {
   const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(reader.result);
-      const list = Array.isArray(parsed) ? parsed : parsed && parsed.bills;
-      if (!Array.isArray(list)) throw new Error('bad format');
-      const valid = list.filter(isValidBill).map(normalizeBill);
-      if (!valid.length) { showToast('文件里没有有效记录'); return; }
-      // 按 id 合并：已有记录被同名覆盖，其余保留，不会误删现有数据
-      const map = new Map(Store.getAll().map(b => [b.id, b]));
-      valid.forEach(b => map.set(b.id, b));
-      Store.save([...map.values()]);
-      refresh();
-      updateDataInfo();
-      const skipped = list.length - valid.length;
-      showToast(`已导入 ${valid.length} 条${skipped > 0 ? `，忽略 ${skipped} 条无效` : ''}`);
-    } catch {
-      showToast('备份文件格式不对，导入失败');
-    }
-  };
+  reader.onload = () => mergeBackupText(reader.result);
   reader.onerror = () => showToast('文件读取失败，请重试');
   reader.readAsText(file);
 }
@@ -528,6 +559,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target.id === 'dataModal') closeDataModal();
   });
   document.getElementById('exportBtn').addEventListener('click', exportBackup);
+  document.getElementById('copyBtn').addEventListener('click', copyBackupText);
+  document.getElementById('importTextBtn').addEventListener('click', importFromTextarea);
   document.getElementById('importBtn').addEventListener('click', () => {
     document.getElementById('importFile').click();
   });

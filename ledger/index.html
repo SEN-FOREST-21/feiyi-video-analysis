@@ -139,8 +139,13 @@
     </div>
     <div class="data-info" id="dataInfo">本地共 0 条记录</div>
     <button class="save-btn" id="exportBtn">导出备份文件</button>
-    <button class="import-btn" id="importBtn">导入备份（合并去重）</button>
-    <p class="data-tip">数据只保存在当前浏览器，清理缓存会丢失。换设备或清理前请先导出备份；导入会按记录 ID 合并，不会误删现有数据。</p>
+    <div class="btn-row backup-btn-row">
+      <button class="import-btn" id="copyBtn">复制备份文本</button>
+      <button class="import-btn" id="importBtn">导入备份文件</button>
+    </div>
+    <textarea id="backupText" class="backup-text" placeholder="点「复制备份文本」会在这里生成备份；也可以把之前备份的文本粘贴到这里，点下方按钮恢复"></textarea>
+    <button class="import-btn" id="importTextBtn">从上方文本恢复</button>
+    <p class="data-tip">数据只保存在当前浏览器，清理缓存会丢失。若导出文件没反应，用「复制备份文本」，粘贴到备忘录或微信文件传输助手保存；恢复时粘贴回来点「从上方文本恢复」。导入按记录 ID 合并，不会误删现有数据。</p>
     <input type="file" id="importFile" accept=".json,application/json" class="hidden">
   </div>
 </div>
