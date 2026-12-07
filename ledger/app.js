@@ -30,21 +30,52 @@ const CATEGORIES = {
 // 存储 key
 const STORAGE_KEY = 'ledger_bills_v1';
 
-/* ============ 数据层（localStorage 持久化 + 内存兜底） ============ */
+/* ============ 记录校验与规范化 ============ */
+function isValidDate(s) {
+  if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s + 'T00:00:00');
+  return !isNaN(d) && fmtDate(d) === s; // 拒绝 2026-02-30 这类不存在的日期
+}
+function isValidTime(s) {
+  return typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+}
+function isValidBill(b) {
+  return !!b && typeof b.id === 'string' && b.id.length > 0
+    && (b.type === 'income' || b.type === 'expense')
+    && typeof b.amount === 'number' && isFinite(b.amount) && b.amount > 0
+    && typeof b.category === 'string'
+    && isValidDate(b.date);
+}
+function normalizeBill(b) {
+  return {
+    id: b.id,
+    type: b.type,
+    amount: Math.round(b.amount * 100) / 100,
+    category: b.category,
+    note: typeof b.note === 'string' ? b.note : '',
+    date: b.date,
+    time: isValidTime(b.time) ? b.time : '00:00',
+  };
+}
+
+/* ============ 数据层（localStorage 持久化 + 内存兜底 + 异常提示） ============ */
 const Store = {
   _mem: [],
-  _persistOk: true,
+  _warned: false,
   getAll() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      const data = raw ? JSON.parse(raw) : [];
-      this._mem = Array.isArray(data) ? data : [];
-      return this._mem;
-    } catch {
-      if (this._persistOk) {
-        this._persistOk = false;
-        showToast('本地存储不可用，数据仅本次打开有效');
+      if (!raw) return (this._mem = []);
+      const data = JSON.parse(raw);
+      const list = Array.isArray(data) ? data : [];
+      const valid = list.filter(isValidBill).map(normalizeBill);
+      if (valid.length < list.length && !this._warned) {
+        this._warned = true;
+        showToast(`发现 ${list.length - valid.length} 条异常记录，已自动忽略`);
       }
+      return (this._mem = valid);
+    } catch {
+      showToastOnce(this, '本地数据读取失败，请用备份文件恢复');
       return this._mem;
     }
   },
@@ -52,30 +83,28 @@ const Store = {
     this._mem = bills;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(bills));
-      this._persistOk = true;
-    } catch {
-      if (this._persistOk) {
-        this._persistOk = false;
-        showToast('本地存储不可用，数据仅本次打开有效');
-      }
+      return true;
+    } catch (e) {
+      const quota = e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014);
+      showToast(quota ? '存储空间已满，请导出备份后清理' : '本地保存失败，请尽快导出备份');
+      return false;
     }
   },
   add(bill) {
     const bills = this.getAll();
     bills.unshift(bill);
-    this.save(bills);
+    return this.save(bills);
   },
   update(id, patch) {
     const bills = this.getAll();
     const idx = bills.findIndex(b => b.id === id);
-    if (idx !== -1) {
-      bills[idx] = { ...bills[idx], ...patch };
-      this.save(bills);
-    }
+    if (idx === -1) return false;
+    bills[idx] = normalizeBill({ ...bills[idx], ...patch });
+    return this.save(bills);
   },
   remove(id) {
     const bills = this.getAll().filter(b => b.id !== id);
-    this.save(bills);
+    return this.save(bills);
   },
 };
 
@@ -321,11 +350,11 @@ function saveBill() {
     date,
     time: `${pad(now2.getHours())}:${pad(now2.getMinutes())}`,
   };
-  Store.add(bill);
+  const persisted = Store.add(bill);
   syncViewToDate(date);
   closeAddModal();
   refresh();
-  showToast('已保存');
+  showToast(persisted ? '已保存' : '已记录，但本地保存失败，请导出备份');
 }
 
 function syncViewToDate(dateStr) {
@@ -334,6 +363,61 @@ function syncViewToDate(dateStr) {
     state.curYear = y;
     state.curMonth = m;
   }
+}
+
+/* ============ 数据管理：导出 / 导入备份 ============ */
+function openDataModal() {
+  updateDataInfo();
+  document.getElementById('dataModal').classList.remove('hidden');
+}
+function closeDataModal() {
+  document.getElementById('dataModal').classList.add('hidden');
+}
+function updateDataInfo() {
+  const n = Store.getAll().length;
+  document.getElementById('dataInfo').textContent = `本地共 ${n} 条记录`;
+}
+
+function exportBackup() {
+  const bills = Store.getAll();
+  if (!bills.length) { showToast('还没有记录可导出'); return; }
+  const payload = { app: 'ledger', version: 1, exportedAt: new Date().toISOString(), bills };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  a.href = url;
+  a.download = `小账本备份-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(`已导出 ${bills.length} 条记录`);
+}
+
+function importBackup(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const list = Array.isArray(parsed) ? parsed : parsed && parsed.bills;
+      if (!Array.isArray(list)) throw new Error('bad format');
+      const valid = list.filter(isValidBill).map(normalizeBill);
+      if (!valid.length) { showToast('文件里没有有效记录'); return; }
+      // 按 id 合并：已有记录被同名覆盖，其余保留，不会误删现有数据
+      const map = new Map(Store.getAll().map(b => [b.id, b]));
+      valid.forEach(b => map.set(b.id, b));
+      Store.save([...map.values()]);
+      refresh();
+      updateDataInfo();
+      const skipped = list.length - valid.length;
+      showToast(`已导入 ${valid.length} 条${skipped > 0 ? `，忽略 ${skipped} 条无效` : ''}`);
+    } catch {
+      showToast('备份文件格式不对，导入失败');
+    }
+  };
+  reader.onerror = () => showToast('文件读取失败，请重试');
+  reader.readAsText(file);
 }
 
 /* ============ 弹窗：编辑 ============ */
@@ -389,7 +473,12 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.remove('hidden');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+}
+function showToastOnce(obj, msg) {
+  if (obj._toastShown) return;
+  obj._toastShown = true;
+  showToast(msg);
 }
 
 function shiftMonth(delta) {
@@ -431,6 +520,22 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('prevMonth').addEventListener('click', () => shiftMonth(-1));
   document.getElementById('nextMonth').addEventListener('click', () => shiftMonth(1));
   document.getElementById('monthLabel').addEventListener('click', backToCurrentMonth);
+
+  // 数据管理
+  document.getElementById('settingsBtn').addEventListener('click', openDataModal);
+  document.getElementById('dataClose').addEventListener('click', closeDataModal);
+  document.getElementById('dataModal').addEventListener('click', e => {
+    if (e.target.id === 'dataModal') closeDataModal();
+  });
+  document.getElementById('exportBtn').addEventListener('click', exportBackup);
+  document.getElementById('importBtn').addEventListener('click', () => {
+    document.getElementById('importFile').click();
+  });
+  document.getElementById('importFile').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (file) importBackup(file);
+    e.target.value = ''; // 允许重复选同一文件
+  });
 
   // 关闭弹窗
   document.getElementById('modalClose').addEventListener('click', closeAddModal);

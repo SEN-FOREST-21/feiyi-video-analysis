@@ -11,6 +11,7 @@
 
   <!-- 顶部汇总 -->
   <header class="header">
+    <button class="settings-btn" id="settingsBtn" title="数据管理">⚙</button>
     <div class="month-bar">
       <button class="month-nav" id="prevMonth" aria-label="上个月">‹</button>
       <button class="month-label" id="monthLabel" title="点击回到本月">2026年11月</button>
@@ -126,6 +127,21 @@
       <button class="delete-btn" id="deleteBtn">删除</button>
       <button class="save-btn" id="updateBtn">保存</button>
     </div>
+  </div>
+</div>
+
+<!-- 数据管理弹窗 -->
+<div class="modal-overlay hidden" id="dataModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">数据管理</span>
+      <button class="modal-close" id="dataClose">✕</button>
+    </div>
+    <div class="data-info" id="dataInfo">本地共 0 条记录</div>
+    <button class="save-btn" id="exportBtn">导出备份文件</button>
+    <button class="import-btn" id="importBtn">导入备份（合并去重）</button>
+    <p class="data-tip">数据只保存在当前浏览器，清理缓存会丢失。换设备或清理前请先导出备份；导入会按记录 ID 合并，不会误删现有数据。</p>
+    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
   </div>
 </div>
 

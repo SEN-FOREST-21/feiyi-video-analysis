@@ -27,7 +27,27 @@ html, body {
   color: #fff;
   padding: 32px 20px 28px;
   border-radius: 0 0 24px 24px;
+  position: relative;
 }
+
+.settings-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.16);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-btn:active { background: rgba(255,255,255,0.3); }
 
 .month-bar {
   display: flex;
@@ -631,6 +651,35 @@ html, body {
 }
 
 .delete-btn:active { background: #fee2e2; }
+
+/* ========== 数据管理 ========== */
+.data-info {
+  font-size: 13px;
+  color: #888;
+  margin-bottom: 14px;
+}
+
+.import-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: #f0f2ff;
+  color: #667eea;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+.import-btn:active { background: #e2e6ff; }
+
+.data-tip {
+  font-size: 12px;
+  color: #aaa;
+  line-height: 1.7;
+  margin-top: 14px;
+}
 
 /* ========== Toast ========== */
 .toast {
