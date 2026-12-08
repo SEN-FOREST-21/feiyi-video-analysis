@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从六级精选的 2,500 个高频词中抽题，用 80 道四选一释义题检测掌握情况，并记录已掌握词汇。无需注册，答案仅在本地处理。">
+  <title>词量 · 六级精选词汇测试</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2327654d'/%3E%3Cpath d='M15 20l8 25 9-18 9 18 8-25' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">     </head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="#" id="brand-link" aria-label="六级词汇测试首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M5 4.5h9.5A2.5 2.5 0 0 1 17 7v12.5H7.5A2.5 2.5 0 0 1 5 17V4.5Z"/>
+            <path d="M17 19.5h2V7a2.5 2.5 0 0 0-2.5-2.5H15M8.5 8h5M8.5 11.5h5"/>
+          </svg>
+        </span>
+        <span>词量</span>
+        <span class="brand-en">WORD CHECK</span>
+      </a>
+      <span class="local-badge"><span aria-hidden="true"></span>本地运行 · 无需注册</span>
+    </header>
+
+    <main id="main-content">
+      <section id="welcome-screen" class="screen welcome-screen" aria-labelledby="welcome-title">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">CET-6 VOCABULARY TEST</p>
+            <h1 id="welcome-title" tabindex="-1">六级精选词汇，<br><span>测出掌握程度。</span></h1>
+            <p class="hero-description">从六级精选的 2,500 个高频词中抽题，用四选一释义题检测掌握情况，并自动记录已掌握的单词。</p>
+            <button id="start-button" class="button button-primary button-large" type="button">
+              <span id="start-button-text">开始测试</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
+            </button>
+            <p class="start-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 10 3 3 7-7"/></svg>不收集答案，不上传任何数据</p>
+            <p class="mastery-status" aria-live="polite">待掌握 <strong id="remaining-count">2,500</strong> 词<span aria-hidden="true">·</span>已掌握 <strong id="mastered-count">0</strong> 词</p>
+          </div>
+
+          <div class="hero-panel" aria-label="测试内容概览">
+            <div class="panel-topline">
+              <span>本次测试</span>
+              <span class="panel-status">READY</span>
+            </div>
+            <div class="word-preview" aria-hidden="true">
+              <span class="preview-label">WORD / 释义识别</span>
+              <strong lang="en">significant</strong>
+              <span class="preview-pos">adj. 重要的；显著的</span>
+              <div class="preview-lines"><i></i><i></i><i></i></div>
+            </div>
+            <dl class="test-facts">
+              <div><dt>本轮题数</dt><dd>最多 80 <span>题</span></dd></div>
+              <div><dt>难度分档</dt><dd>8 <span>档</span></dd></div>
+              <div><dt>估算上限</dt><dd>6,000</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="how-it-works" aria-label="测试步骤">
+          <div class="step"><span>01</span><div><strong>看英文单词</strong><p>题目覆盖 8 个难度档</p></div></div>
+          <div class="step"><span>02</span><div><strong>选中文释义</strong><p>四个选项中选择一个答案</p></div></div>
+          <div class="step"><span>03</span><div><strong>看估算结果</strong><p>获得词汇量与参考范围</p></div></div>
+        </div>
+        <p class="welcome-disclaimer">本测试估算的是英文到中文的识别词汇量，不代表听、说、写能力或考试成绩。</p>
+
+        <div class="extras-entry" aria-label="延伸练习">
+          <p>词汇量只是四六级的其中一项。<strong>顺手准备一下作文和翻译</strong>，两个模块覆盖近年真题题型和高频主题。</p>
+          <div class="extras-entry-buttons">
+            <button class="button" type="button" id="open-writing">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 16h12M4 12l10-10 3 3L7 15H4v-3z"/></svg>
+              作文模板（6 套）
+            </button>
+            <button class="button" type="button" id="open-translation">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 5h7M7 5v3m0-3c0 8 4 10 8 10m-2-10c0 8-4 10-8 10m6 1h6"/></svg>
+              翻译高频词（6 类）
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="writing-screen" class="screen extras-screen" aria-labelledby="writing-title" hidden>
+        <header class="extras-header">
+          <button class="button text-button nav-home" type="button">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>
+            返回首页
+          </button>
+          <h1 id="writing-title">六级作文模板 · 6 套</h1>
+        </header>
+        <p class="content-note" style="margin-bottom: 16px;">参考 2017–2026 CET-6 写作真题的高频题材和题型。每套模板都包含：适用真题示例 → 万能骨架（带占位符）→ 200 词左右的参考范文。</p>
+        <div id="writing-content"></div>
+      </section>
+
+      <section id="translation-screen" class="screen extras-screen" aria-labelledby="translation-title" hidden>
+        <header class="extras-header">
+          <button class="button text-button nav-home" type="button">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m12 4-6 6 6 6"/></svg>
+            返回首页
+          </button>
+          <h1 id="translation-title">六级翻译高频词 · 6 类</h1>
+        </header>
+        <p class="content-note" style="margin-bottom: 16px;">CET-6 翻译段落固定考中国文化、历史、社会发展（六级 180–200 字）。以下词汇按题材整理，译法参考新东方官方答案，考试中直接套用即可。</p>
+        <div id="translation-content"></div>
+      </section>
+
+      <section id="quiz-screen" class="screen quiz-screen" aria-labelledby="question-word" hidden>
+        <div class="quiz-toolbar">
+          <button id="restart-button" class="text-button" type="button">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 7a7 7 0 1 1-.3 5M4 3v4h4"/></svg>
+            重新开始
+          </button>
+          <span id="answered-count">已作答 0 / 80</span>
+        </div>
+        <div class="progress-block">
+          <div class="progress-copy"><span id="question-counter">第 1 / 80 题</span><span id="progress-percent">0%</span></div>
+          <progress id="quiz-progress" max="80" value="0" aria-label="答题进度">0%</progress>
+        </div>
+
+        <form id="quiz-form" class="quiz-card">
+          <div class="question-heading">
+            <p class="question-kicker">选择最合适的中文释义</p>
+            <div class="word-line">
+              <h2 id="question-word" lang="en" tabindex="-1">word</h2>
+              <span id="question-pos" class="part-of-speech">n.</span>
+            </div>
+          </div>
+          <fieldset id="options-fieldset" class="options-fieldset">
+            <legend class="sr-only">中文释义选项</legend>
+            <label class="option">
+              <input type="radio" name="answer" value="0">
+              <span class="option-letter" aria-hidden="true">A</span>
+              <span class="option-text"></span>
+              <span class="option-status" aria-hidden="true"></span>
+            </label>
+            <label class="option">
+              <input type="radio" name="answer" value="1">
+              <span class="option-letter" aria-hidden="true">B</span>
+              <span class="option-text"></span>
+              <span class="option-status" aria-hidden="true"></span>
+            </label>
+            <label class="option">
+              <input type="radio" name="answer" value="2">
+              <span class="option-letter" aria-hidden="true">C</span>
+              <span class="option-text"></span>
+              <span class="option-status" aria-hidden="true"></span>
+            </label>
+            <label class="option">
+              <input type="radio" name="answer" value="3">
+              <span class="option-letter" aria-hidden="true">D</span>
+              <span class="option-text"></span>
+              <span class="option-status" aria-hidden="true"></span>
+            </label>
+          </fieldset>
+          <div id="answer-feedback" class="answer-feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+          <div class="quiz-actions">
+            <button id="previous-button" class="button button-secondary" type="button">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m13 4-6 6 6 6"/></svg>
+              上一题
+            </button>
+            <button id="next-button" class="button button-primary" type="submit" disabled>
+              <span id="next-button-text">下一题</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
+            </button>
+          </div>
+        </form>
+        <p class="quiz-hint">选择后立即显示对错与正确答案；已答题可返回查看，但不能修改。</p>
+      </section>
+
+      <section id="result-screen" class="screen result-screen" aria-labelledby="result-title" hidden>
+        <div class="result-card">
+          <div class="result-heading">
+            <span class="result-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m6 12 4 4 8-9"/></svg></span>
+            <p class="eyebrow">YOUR ESTIMATED VOCABULARY</p>
+            <h1 id="result-title" tabindex="-1">你的识别词汇量约为</h1>
+          </div>
+          <div class="vocabulary-score"><strong id="vocabulary-estimate">0</strong><span>词目</span></div>
+          <p class="estimate-range">保守参考范围 <strong id="vocabulary-range">0 – 0</strong></p>
+          <p id="ceiling-note" class="ceiling-note" hidden>你的表现已接近或达到本测试的 6,000 词目上限。</p>
+
+          <div class="result-summary">
+            <div><span>原始答对</span><strong id="correct-total">0 / 80</strong></div>
+            <div><span>本轮题数</span><strong id="question-total">80 题</strong></div>
+            <div><span>已掌握</span><strong id="result-mastered">0</strong></div>
+            <div><span>待掌握</span><strong id="result-remaining">2,500</strong></div>
+          </div>
+
+          <section class="band-results" aria-labelledby="band-results-title">
+            <div class="section-title-row">
+              <div><h2 id="band-results-title">各难度档表现</h2><p>以下为原始正确率，未做猜测校正</p></div>
+              <span>正确率</span>
+            </div>
+            <div id="band-result-list" class="band-result-list"></div>
+          </section>
+
+          <section class="wrong-book" aria-labelledby="wrong-book-title">
+            <div class="section-title-row">
+              <div><h2 id="wrong-book-title">本轮错题集</h2><p>做错的单词与正确含义</p></div>
+              <span id="wrong-count">0 个</span>
+            </div>
+            <ul id="wrong-list" class="wrong-list"></ul>
+            <p id="wrong-empty" class="wrong-empty">本轮全部答对，没有错题。</p>
+          </section>
+
+          <div class="result-note">
+            <strong>怎样理解这个结果？</strong>
+            <p>本测试为六级精选词汇（共 2,500 词，分 8 个难度档）。估算已对四选一随机猜测做校正，反映“看英文选择中文释义”的识别量，不等于听、说、写能力或考试成绩。排除干扰项、多义词和抽样误差都会影响结果，请把范围当作学习参考，而不是精确盘点。</p>
+          </div>
+          <button id="retake-button" class="button button-primary button-large" type="button">
+            再测一次
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 7a7 7 0 1 1-.3 5M4 3v4h4"/></svg>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer"><span>词量 · WORD CHECK</span><span>认真选，不必追求完美。</span></footer>
+  </div>
+  <noscript><div class="noscript-message">请启用 JavaScript 后开始词汇量测试。</div></noscript>
+<script defer src="js/words.js"></script>
+<script defer src="js/test-engine.js"></script>
+<script defer src="js/app.js"></script>
+<script defer src="js/extras.js"></script>
+</body>
+</html>
