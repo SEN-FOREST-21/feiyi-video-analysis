@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多元微积分 40 题 · 答案与知识点整合</title>
+<style>
+:root{
+  --bg:#F7F7F8; --card:#FFFFFF; --text:#171717; --muted:#52525B;
+  --border:rgba(23,23,23,0.12); --brand:#4B3FE3; --brand-soft:#EEECFF;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.75 "PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+.wrap{max-width:900px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:26px;line-height:1.4;margin:0 0 8px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:28px}
+h2{font-size:20px;margin:40px 0 6px;padding-left:12px;border-left:4px solid var(--brand)}
+.hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+.q{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px 20px;margin:12px 0}
+.qt{font-weight:600;margin-bottom:6px}
+.ans{color:var(--brand);font-weight:600;margin:6px 0}
+.step{color:var(--muted);font-size:15px}
+code,.f{font-family:"SF Mono",Consolas,monospace;font-size:0.95em}
+.box{background:var(--brand-soft);border-radius:var(--radius);padding:14px 18px;margin:12px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:15px;margin:12px 0}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--brand-soft)}
+ul{margin:8px 0;padding-left:22px}
+li{margin:4px 0}
+.tag{display:inline-block;background:var(--brand-soft);color:var(--brand);
+  border-radius:6px;padding:1px 8px;font-size:12px;margin-right:6px;font-weight:600}
+@media print{body{background:#fff}.q{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>多元微积分 40 题 · 答案与知识点整合</h1>
+<div class="sub">按知识模块重新分组，每题给出答案与关键步骤。第 9 题原题数据有误，已在该题注明。</div>
+
+<div class="box">
+<b>十组题型速览</b><br>
+① 重极限与累次极限（1、2、17、19、20）　② 偏导与全微分（3、4、21、22、23）<br>
+③ 隐函数（10、18、26、38）　④ 梯度与方向导数（5、6、7）　⑤ 切平面（8、9）<br>
+⑥ 泰勒与近似计算（24、25）　⑦ 极值与最值（15、27、39、40）<br>
+⑧ 含参变量积分（11、12、16、28）　⑨ 重积分与曲线积分（13、14、29、30、31、32、33）<br>
+⑩ 连续与可微的判定（34、35、36、37）
+</div>
+
+<h2>① 重极限与累次极限</h2>
+<p class="hint">核心：分子分母同次 → 沿不同路径试；有根式先有理化；重极限与累次极限互不蕴含。</p>
+
+<div class="q"><div class="qt">1. lim<sub>(x,y)→(0,0)</sub> x²y/(x⁴+y²)</div>
+<div class="ans">不存在</div>
+<div class="step">沿 y=0：极限 0；沿抛物线 y=x²：原式 = x⁴/(2x⁴) = 1/2。两路径结果不同，故重极限不存在。</div></div>
+
+<div class="q"><div class="qt">2. lim (√(1+xy) − 1)/(xy)</div>
+<div class="ans">1/2</div>
+<div class="step">令 u=xy→0，等价无穷小 √(1+u)−1 ~ u/2，故极限 = 1/2。</div></div>
+
+<div class="q"><div class="qt">17. lim (x+y+1)/(√(x+y+1) − 1)</div>
+<div class="ans">2</div>
+<div class="step">分子分母同乘 √(x+y+1)+1，分母化为 x+y，原式 = √(x+y+1)+1 → 2。</div></div>
+
+<div class="q"><div class="qt">19. f = x⁴/[x²y² + 4(x−y)²]，讨论原点重极限与累次极限</div>
+<div class="ans">两个累次极限均为 0；重极限不存在</div>
+<div class="step">先固定 y≠0 令 x→0：分子→0，分母→4y²≠0，得 0；另一累次同理为 0。但沿 y=x：f = x⁴/x⁴ = 1，沿 y=0：f = x²/4 → 0，故重极限不存在。</div></div>
+
+<div class="q"><div class="qt">20. f = e^(xy)(x+y)·sin(1/x)·sin(1/y)</div>
+<div class="ans">重极限 = 0；两个累次极限均不存在</div>
+<div class="step">|f| ≤ e^(xy)|x+y| → 0，夹逼得重极限为 0。固定 y≠0 令 x→0：e^(xy)(x+y)sin(1/y) 趋于非零常数，而 sin(1/x) 持续振荡，故累次极限不存在。</div></div>
+
+<h2>② 偏导数与全微分</h2>
+<p class="hint">核心：dz = z_x dx + z_y dy；幂指函数先取对数。</p>
+
+<div class="q"><div class="qt">3. z = arctan(y/x)，求 ∂z/∂x</div>
+<div class="ans">−y/(x²+y²)</div>
+<div class="step">z_x = 1/(1+(y/x)²) · (−y/x²) = −y/(x²+y²)。同理 z_y = x/(x²+y²)。</div></div>
+
+<div class="q"><div class="qt">4. u = x^y 在 (1,1) 处的全微分</div>
+<div class="ans">du = dx</div>
+<div class="step">u_x = y·x^(y−1) → 1；u_y = x^y·ln x → ln 1 = 0。故 du = dx + 0·dy = dx。</div></div>
+
+<div class="q"><div class="qt">21. z = e^(xy)·sin(x+y)，用微分形式不变性求 dz</div>
+<div class="ans">dz = e^(xy)[y·sin(x+y)+cos(x+y)]dx + e^(xy)[x·sin(x+y)+cos(x+y)]dy</div>
+<div class="step">dz = sin(x+y)·d(e^(xy)) + e^(xy)·d(sin(x+y)) = sin(x+y)·e^(xy)(y dx+x dy) + e^(xy)cos(x+y)(dx+dy)，按 dx、dy 合并。</div></div>
+
+<div class="q"><div class="qt">22. z = (x+y)^(xy)，求 dz</div>
+<div class="ans">dz = (x+y)^(xy)·{[y ln(x+y) + xy/(x+y)]dx + [x ln(x+y) + xy/(x+y)]dy}</div>
+<div class="step">取对数 ln z = xy·ln(x+y)，两边微分 dz/z = ln(x+y)(y dx+x dy) + xy/(x+y)(dx+dy)，再乘回 z。</div></div>
+
+<div class="q"><div class="qt">23. z = ln(x^y + x² + y) 的两个偏导数</div>
+<div class="ans">z_x = (y·x^(y−1) + 2x)/(x^y+x²+y)；z_y = (x^y·ln x + 1)/(x^y+x²+y)</div>
+<div class="step">对 x 求导时 x^y 视为幂函数；对 y 求导时 x^y 视为指数函数。</div></div>
+
+<h2>③ 隐函数</h2>
+<p class="hint">核心：F(x,y)=0 时 dy/dx = −F_x/F_y；条件是“对谁解，谁的分母不为零”。</p>
+
+<div class="q"><div class="qt">10. F(x,y)=0 在 P₀ 邻域能唯一确定连续可导隐函数 y=f(x) 的充分条件</div>
+<div class="ans">F_y(x₀,y₀) ≠ 0</div>
+<div class="step">已知 F 有连续偏导且 F(P₀)=0，再补上 F_y(P₀)≠0 即可。若解 x=g(y)，则要求 F_x(P₀)≠0。</div></div>
+
+<div class="q"><div class="qt">18. xyz³ + x² + y³ − z = 0 确定 y=f(x,z)，求 P(0,1,1) 处全微分</div>
+<div class="ans">dy = −(1/3)dx + (1/3)dz</div>
+<div class="step">F_x = yz³+2x → 1；F_y = xz³+3y² → 3；F_z = 3xyz²−1 → −1。y_x = −1/3，y_z = 1/3。</div></div>
+
+<div class="q"><div class="qt">26. x²+y²+z²−6z = 0，求 dz 与 ∂²z/∂x∂y</div>
+<div class="ans">dz = x/(3−z)·dx + y/(3−z)·dy；z_xy = xy/(3−z)³</div>
+<div class="step">z_x = −2x/(2z−6) = x/(3−z)，同理 z_y = y/(3−z)。再对 y 求导：x·(3−z)^(−2)·z_y = xy/(3−z)³。</div></div>
+
+<div class="q"><div class="qt">38. u = f(x²+y²+z²)，3x+2y²+z³ = 6xyz 确定 y(x,z)，求 ∂u/∂x|<sub>(1,1,1)</sub></div>
+<div class="ans">−f′(3)</div>
+<div class="step">隐函数求导：3 + 4y·y_x = 6yz + 6xz·y_x，得 y_x = (6yz−3)/(4y−6xz)，在 (1,1,1) 为 −3/2。<br>链式：u_x = f′(x²+y²+z²)·(2x + 2y·y_x) = f′(3)·(2−3) = −f′(3)。</div></div>
+
+<h2>④ 梯度与方向导数</h2>
+<p class="hint">核心：沿梯度方向增长最快，该方向的方向导数 = |grad|。</p>
+
+<div class="q"><div class="qt">5. u = ln(x²+y²+z²) 在 M(1,2,−2) 的梯度</div>
+<div class="ans">grad u = (2, 4, −4)/9</div>
+<div class="step">grad u = (2x,2y,2z)/(x²+y²+z²)，分母 = 9。</div></div>
+
+<div class="q"><div class="qt">6. u = xy+yz+zx 在 (1,2,3) 沿梯度方向的方向导数</div>
+<div class="ans">5√2</div>
+<div class="step">grad = (y+z, x+z, y+x) = (5,4,3)；沿梯度方向的方向导数 = |grad| = √50 = 5√2。</div></div>
+
+<div class="q"><div class="qt">7. z = x²−y² 在 (1,1) 处使方向导数最大的方向上的方向导数值</div>
+<div class="ans">2√2（方向 (1/√2, −1/√2)）</div>
+<div class="step">grad = (2x,−2y) = (2,−2)，最大值 = |grad| = 2√2，方向为其单位向量。</div></div>
+
+<h2>⑤ 切平面</h2>
+<p class="hint">核心：z=f(x,y) 的切平面 z−z₀ = f_x(x−x₀) + f_y(y−y₀)。</p>
+
+<div class="q"><div class="qt">8. z = xy 在 (1,2,2)</div>
+<div class="ans">2x + y − z = 2</div>
+<div class="step">f_x = y = 2，f_y = x = 1：z−2 = 2(x−1)+(y−2)，整理得 2x+y−z=2。</div></div>
+
+<div class="q"><div class="qt">9. z = x²+y² 在 (1,2,3)</div>
+<div class="ans">原题点不在曲面上（1²+2²=5≠3），应为 (1,2,5)，此时 2x + 4y − z = 5</div>
+<div class="step">f_x = 2x = 2，f_y = 2y = 4：z−5 = 2(x−1)+4(y−2)，整理得 2x+4y−z=5。</div></div>
+
+<h2>⑥ 泰勒展开与近似计算</h2>
+<p class="hint">核心：f ≈ f₀ + 一阶项 + ½·二阶项；也可直接套用一元展开再保留二阶。</p>
+
+<div class="q"><div class="qt">24. f = ln(1+2x+y) 在 (0,0) 展开到二阶</div>
+<div class="ans">2x + y − 2x² − 2xy − y²/2 + o(ρ²)</div>
+<div class="step">ln(1+u) = u − u²/2 + o(u²)，代入 u = 2x+y 并展开 (2x+y)² = 4x²+4xy+y²。</div></div>
+
+<div class="q"><div class="qt">25. 用二阶泰勒求 1.04^3.96 近似值</div>
+<div class="ans">≈ 1.168（精确值 1.16802）</div>
+<div class="step">设 f(x,y) = (1+x)^(4+y)，取 x=0.04，y=−0.04。<br>(1+x)^(4+y) = e^((4+y)ln(1+x)) ≈ 1 + 4x + xy + 6x²。<br>代入：1 + 0.16 − 0.0016 + 0.0096 = 1.168。若只取一阶则得 1.16。</div></div>
+
+<h2>⑦ 极值与最值</h2>
+<p class="hint">核心：驻点看 AC−B²；闭区域最值 = 内部驻点 + 边界；条件极值用 Lagrange。</p>
+
+<div class="q"><div class="qt">15. 驻点处 f_xx = f_yy = 2，f_xy = f_yx = 3</div>
+<div class="ans">鞍点（不是极值点）</div>
+<div class="step">AC − B² = 2×2 − 3² = −5 &lt; 0，故不是极值；该驻点为鞍点。</div></div>
+
+<div class="q"><div class="qt">27. z = x²−xy+y² 在 |x|+|y| ≤ 1 上的最大最小值</div>
+<div class="ans">最小值 0（原点）；最大值 1（在 (±1,0)、(0,±1)）</div>
+<div class="step">内部：z_x = 2x−y = 0，z_y = −x+2y = 0 → 唯一驻点 (0,0)，z=0，且 z = ½[x²+y²+(x−y)²] ≥ 0。<br>边界如 x+y=1：z = 3x²−3x+1，段内最小 1/4，端点处 1。综合得 max=1，min=0。</div></div>
+
+<div class="q"><div class="qt">39. 曲线 z = x²+y²，x+y+z = 1 上的点到原点的最大、最小距离</div>
+<div class="ans">最小距离 √(9−5√3) ≈ 0.583，在 ((√3−1)/2, (√3−1)/2, 2−√3)；<br>最大距离 √(9+5√3) ≈ 4.202，在 (−(1+√3)/2, −(1+√3)/2, 2+√3)</div>
+<div class="step">目标 d² = x²+y²+z² = z+z²。由约束消元得 (x+½)²+(y+½)² = 3/2（椭圆），Lagrange 得对称点 x=y：<br>2x²+2x−1 = 0 → x = (−1±√3)/2，z = 1−2x = 2∓√3。<br>代入 d² = z+z² 得 9∓5√3。曲线封闭有界，故驻点即为最值点。</div></div>
+
+<div class="q"><div class="qt">40. 容积一定的长方体水池，怎样设计尺寸最省粉刷材料</div>
+<div class="ans">底面为正方形，且底边长 = 2 × 高。若容积为 V：底边 (2V)^(1/3)，高 (2V)^(1/3)/2，最少粉刷面积 3(2V)^(2/3)</div>
+<div class="step">水池无盖：S = xy + 2xz + 2yz，约束 xyz = V。Lagrange 解得 x = y = 2z。<br>若题目按“带盖水箱”理解，则答案为正方体 x=y=z。</div></div>
+
+<h2>⑧ 含参变量积分</h2>
+<p class="hint">核心：被积函数与积分限连续时，极限可换序；求导用 ∂/∂t 穿过积分号。</p>
+
+<div class="q"><div class="qt">11、16. lim<sub>t→0</sub> ∫₀^∞ dx/(1+t+x²)</div>
+<div class="ans">π/2</div>
+<div class="step">积分号下取极限（可由 1/(1+x²) 控制）：= ∫₀^∞ dx/(1+x²) = arctan x |₀^∞ = π/2。<br>也可先算 ∫₀^∞ dx/(a+x²) = π/(2√a)，a=1+t→1。</div></div>
+
+<div class="q"><div class="qt">12. F(x) = ∫₀¹ ln(1+2xy)dy，求 F′(1)</div>
+<div class="ans">1 − (ln 3)/2 ≈ 0.4507</div>
+<div class="step">F′(x) = ∫₀¹ 2y/(1+2xy) dy。代入 x=1：<br>∫₀¹ 2y/(1+2y) dy = ∫₀¹ [1 − 1/(1+2y)] dy = 1 − ½ln(1+2y)|₀¹ = 1 − ½ln3。</div></div>
+
+<div class="q"><div class="qt">28. I(x) = ∫_π^(2π) y·sin(xy)/(y−sin y) dy，求 ∫₀¹ I(x)dx</div>
+<div class="ans">ln 2</div>
+<div class="step">交换积分次序，先对 x 积：<br>∫₀¹ sin(xy)dx = (1−cos y)/y，故内层 = (1−cos y)/(y−sin y)。<br>注意 (y−sin y)′ = 1−cos y，所以外层 = ln|y−sin y| |_π^(2π) = ln(2π) − ln π = ln 2。</div></div>
+
+<h2>⑨ 重积分与曲线积分</h2>
+<p class="hint">核心：第一型曲线积分 ∮f ds 用参数化；圆域用极坐标；被积函数含 e^(−y²) 要先积 x。</p>
+
+<div class="q"><div class="qt">13. L：x²+y² = a²，求 ∮(x²+y²)ds</div>
+<div class="ans">2πa³</div>
+<div class="step">在 L 上被积函数恒等于 a²，故 = a² × 周长 = a²·2πa。</div></div>
+
+<div class="q"><div class="qt">14. L：x²+y² = 1，求 ∮x ds</div>
+<div class="ans">0</div>
+<div class="step">参数化 x=cos t：∫₀^(2π) cos t dt = 0；或由圆周关于 x 的对称性直接得 0。</div></div>
+
+<div class="q"><div class="qt">29. x=a，y=at，z=½at²（0≤t≤1，a&gt;0），线密度 ρ=√(2z/a)，求质量</div>
+<div class="ans">M = a(2√2 − 1)/3</div>
+<div class="step">ρ = √(t²) = t；ds = √(0+a²+a²t²) dt = a√(1+t²) dt。<br>M = ∫₀¹ at√(1+t²) dt = a/3·(1+t²)^(3/2)|₀¹ = a(2√2−1)/3。</div></div>
+
+<div class="q"><div class="qt">30. ∬_D ½x²e^(−y²) dσ，D 由 x=0、y=1、y=x 围成</div>
+<div class="ans">1/12 − 1/(6e) = (e−2)/(12e) ≈ 0.0220</div>
+<div class="step">必须先积 x（e^(−y²) 无初等原函数）：<br>∫₀¹ ½·e^(−y²)·(y³/3) dy = (1/6)∫₀¹ y³e^(−y²) dy，令 t=y²：<br>= (1/12)∫₀¹ t·e^(−t) dt = (1/12)(1 − 2e^(−1))。</div></div>
+
+<div class="q"><div class="qt">31. ∬_D dσ/√(1−x²−y²)，D：x²+y² ≤ 1</div>
+<div class="ans">2π</div>
+<div class="step">极坐标：∫₀^(2π)∫₀¹ r/√(1−r²) dr dθ = 2π·[−√(1−r²)]₀¹ = 2π。边界处为瑕积分，收敛。</div></div>
+
+<div class="q"><div class="qt">32. ∬_D e^((x−y)/(x+y)) dxdy，D 由 x=0、y=0、x+y=1 围成</div>
+<div class="ans">(e − e^(−1))/4 = sinh(1)/2 ≈ 0.5876</div>
+<div class="step">换元 u = x+y，v = x−y，|J| = 1/2，区域化为 0≤u≤1，−u≤v≤u：<br>∫₀¹∫_(−u)^u e^(v/u)·½ dv du = ½∫₀¹ u(e−e^(−1)) du = (e−e^(−1))/4。</div></div>
+
+<div class="q"><div class="qt">33. ∬_D e^(−(x²+y²)) dσ，D：x²+y² ≤ R²</div>
+<div class="ans">π(1 − e^(−R²))</div>
+<div class="step">极坐标：2π∫₀^R r·e^(−r²) dr = π[−e^(−r²)]₀^R = π(1−e^(−R²))。</div></div>
+
+<h2>⑩ 连续与可微的判定</h2>
+<p class="hint">核心判别式：可微 ⇔ [f(h,k) − f(0,0) − f_x·h − f_y·k]/√(h²+k²) → 0。</p>
+
+<div class="q"><div class="qt">34. f = (x²+y²)·cos(2x/√(x²+y²))，原点补 0</div>
+<div class="ans">连续，且可微（df = 0）</div>
+<div class="step">|f| ≤ x²+y² → 0，故连续；f(h,0) = h²cos(±2) → f_x(0,0)=0，同理 f_y=0。<br>判别商 |f|/√(h²+k²) ≤ (h²+k²)/√(h²+k²) = √(h²+k²) → 0，故可微。</div></div>
+
+<div class="q"><div class="qt">35. f = [1 − e^(x(x²+y²))]/(x²+y²)，原点补 0</div>
+<div class="ans">连续，且可微，df = −dx</div>
+<div class="step">分子 ≈ −x(x²+y²)，故 f ≈ −x → 0，连续。<br>f_x(0,0) = lim (1−e^(h³))/h³ = −1，f_y(0,0) = 0。<br>判别商 = [f + h]/ρ = [1−e^u+u]/ρ²（u = hρ²）≈ −u²/(2ρ²) = −h²ρ²/2，除以 ρ 后 → 0，故可微。</div></div>
+
+<div class="q"><div class="qt">36. f = x²y/(x²+y²)，原点补 0</div>
+<div class="ans">连续，偏导存在（均为 0），但不可微</div>
+<div class="step">|f| ≤ |y| → 0，连续；f(h,0) = f(0,k) = 0，故两偏导均为 0。<br>判别商 = h²k/(h²+k²)^(3/2)，沿 h=k=t 得 t³/(2t²)^(3/2) = 1/(2√2) ≠ 0，故不可微。</div></div>
+
+<div class="q"><div class="qt">37. f = xy/√(x²+y²)，原点补 0</div>
+<div class="ans">连续，偏导存在（均为 0），但不可微</div>
+<div class="step">|f| ≤ ρ/2 → 0，连续；两偏导均为 0。<br>判别商 = hk/(h²+k²)，沿 h=k 得 1/2 ≠ 0，故不可微。</div></div>
+
+<h2>知识点整合：十条主线</h2>
+
+<table>
+<tr><th>主线</th><th>公式 / 方法</th><th>对应题号</th></tr>
+<tr><td>重极限不存在</td><td>找两条路径结果不同；常用 y=kx、y=x²、y=x</td><td>1、19</td></tr>
+<tr><td>重极限与累次极限</td><td>互不蕴含：19 累次存在而重极限不存在，20 反之</td><td>19、20</td></tr>
+<tr><td>等价无穷小</td><td>√(1+u)−1 ~ u/2；有理化消去根式</td><td>2、17</td></tr>
+<tr><td>全微分</td><td>dz = z_x dx + z_y dy；形式不变性可对中间变量直接微分</td><td>4、21、22</td></tr>
+<tr><td>隐函数</td><td>y_x = −F_x/F_y；充分条件 F_y ≠ 0；二阶导继续链式</td><td>10、18、26、38</td></tr>
+<tr><td>梯度与方向导数</td><td>∂u/∂l = grad·l̂；最大值 = |grad|，方向即梯度</td><td>5、6、7</td></tr>
+<tr><td>切平面</td><td>z−z₀ = f_x(x−x₀)+f_y(y−y₀)</td><td>8、9</td></tr>
+<tr><td>极值判别</td><td>AC−B² &gt; 0 有极值（A&gt;0 极小）；&lt; 0 鞍点</td><td>15</td></tr>
+<tr><td>条件最值</td><td>Lagrange；闭区域须连同边界一起比较</td><td>27、39、40</td></tr>
+<tr><td>含参积分</td><td>极限与积分换序、积分号下求导、交换积分次序</td><td>11、12、16、28</td></tr>
+<tr><td>积分计算</td><td>极坐标（圆域）、先积 x（含 e^(−y²)）、一般换元 u=x+y</td><td>13、14、29—33</td></tr>
+<tr><td>可微判定</td><td>连续 ⇏ 可微；偏导存在 ⇏ 可微；必须用判别商检验</td><td>34—37</td></tr>
+</table>
+
+<h2>最容易丢分的八处</h2>
+<ul>
+<li><b>第 1、19 题</b>：只沿直线 y=kx 检验就下结论；齐次型要试 y=x²、y=x 等曲线路径。</li>
+<li><b>第 19、20 题</b>：把累次极限当成重极限，或反过来，两者互不蕴含。</li>
+<li><b>第 4 题</b>：u = x^y 对 y 求导是 x^y·ln x，在 (1,1) 处为 0，不要漏成 1。</li>
+<li><b>第 6、7 题</b>：沿梯度方向的方向导数 = |grad|，不是梯度向量本身。</li>
+<li><b>第 9 题</b>：先验证点在曲面上，原题 (1,2,3) 不在 z=x²+y² 上。</li>
+<li><b>第 15 题</b>：AC−B² = −5 &lt; 0 是鞍点，不要因为 A&gt;0 就写极小。</li>
+<li><b>第 30 题</b>：含 e^(−y²) 必须先积 x，次序反了积不出来。</li>
+<li><b>第 34—37 题</b>：可微性一定要用判别商沿特殊路径检验，不能只写“偏导存在所以可微”。</li>
+</ul>
+
+<div class="box">
+<b>复习建议</b>：把 19 与 20、34 与 36/37 放在一起对比记忆；27、39、40 是同一类“最值问题”的三种形态（闭区域、双约束、实际应用），建议连做三遍。
+</div>
+
+</div>
+</body>
+</html>
